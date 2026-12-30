@@ -48,12 +48,12 @@ export async function GET() {
   }
 
   try {
-    const svgPath = path.join(process.cwd(), 'public', 'brand-icon.svg');
-    const svgContent = await readFile(svgPath);
-    return new NextResponse(svgContent, {
+    const icoPath = path.join(process.cwd(), 'public', 'favicon.ico');
+    const icoContent = await readFile(icoPath);
+    return new NextResponse(icoContent, {
       status: 200,
       headers: {
-        'Content-Type': 'image/svg+xml',
+        'Content-Type': 'image/x-icon',
         'Cache-Control': 'public, max-age=300',
       },
     });

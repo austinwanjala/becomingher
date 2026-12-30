@@ -15,7 +15,7 @@ interface BrandLogoProps {
 
 function updateDocumentFavicon(url: string) {
   if (typeof document === 'undefined') return;
-  const href = url || '/brand-icon.svg';
+  const href = url || '/favicon.ico';
   const rels = ['icon', 'shortcut icon'];
   rels.forEach((rel) => {
     let link = document.head.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
@@ -48,10 +48,7 @@ export function BrandLogo({
     const storedDarkLogo = localStorage.getItem('becoming_her_brand_dark_logo');
     const storedName = localStorage.getItem('becoming_her_brand_name');
 
-    if (storedLogo) {
-      setLogoUrl(storedLogo);
-      updateDocumentFavicon(storedLogo);
-    }
+    if (storedLogo) setLogoUrl(storedLogo);
     if (storedDarkLogo) setDarkLogoUrl(storedDarkLogo);
     if (storedName) setBrandName(storedName);
 
@@ -71,9 +68,6 @@ export function BrandLogo({
           if (brand.logo_url) {
             setLogoUrl(brand.logo_url);
             localStorage.setItem('becoming_her_brand_logo', brand.logo_url);
-            updateDocumentFavicon(brand.favicon_url || brand.logo_url);
-          } else if (brand.favicon_url) {
-            updateDocumentFavicon(brand.favicon_url);
           }
           if (brand.logo_dark_url) {
             setDarkLogoUrl(brand.logo_dark_url);
