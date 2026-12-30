@@ -147,6 +147,8 @@ export default function ProgrammesHubPage() {
                   const ent = entitlements.find(
                     (e) => e.service_id === prog.service_id || e.service_id === prog.id
                   );
+                  const svc = services.find((s) => s.id === prog.service_id);
+                  const coverImage = prog.image_url || svc?.image_url;
                   const progress = ent?.progress_percentage || 0;
                   const totalModules = prog.modules?.length || 4;
                   const totalLessons =
@@ -157,6 +159,15 @@ export default function ProgrammesHubPage() {
                       key={prog.id}
                       className="bg-white rounded-3xl border border-stone-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between"
                     >
+                      {coverImage && (
+                        <div className="relative h-44 w-full overflow-hidden bg-stone-100">
+                          <img
+                            src={coverImage}
+                            alt={prog.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
                       <div className="p-6 sm:p-7 space-y-5">
                         <div className="flex items-start justify-between gap-4">
                           <div className="space-y-1">
@@ -279,7 +290,11 @@ export default function ProgrammesHubPage() {
                 <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
                   <div className="w-20 aspect-[3/4] rounded-xl bg-stone-900 overflow-hidden shadow-md shrink-0 border border-stone-200">
                     <img
-                      src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=800"
+                      src={
+                        services.find((s) => s.id === 'srv-book-04')?.image_url ||
+                        programmes.find((p) => p.book?.cover_image_url)?.book?.cover_image_url ||
+                        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=800'
+                      }
                       alt="Companion Workbook"
                       className="w-full h-full object-cover"
                     />
@@ -375,36 +390,48 @@ export default function ProgrammesHubPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {availableProgrammes.map((prog) => {
                   const svc = services.find((s) => s.id === prog.service_id);
+                  const coverImage = prog.image_url || svc?.image_url;
                   const price = svc ? `${svc.currency} ${svc.price.toLocaleString()}` : 'KES 1,000';
 
                   return (
                     <div
                       key={prog.id}
-                      className="bg-white/80 rounded-3xl border border-stone-200 p-6 sm:p-7 space-y-4 hover:border-rose-300 transition flex flex-col justify-between"
+                      className="bg-white/80 rounded-3xl border border-stone-200 overflow-hidden hover:border-rose-300 transition flex flex-col justify-between"
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-0.5 rounded-md">
-                            {price}
-                          </span>
-                          <Lock className="w-4 h-4 text-stone-400" />
+                      {coverImage && (
+                        <div className="relative h-44 w-full overflow-hidden bg-stone-100">
+                          <img
+                            src={coverImage}
+                            alt={prog.title}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <h3 className="font-serif text-lg font-bold text-stone-900">
-                          {prog.title}
-                        </h3>
-                        <p className="text-xs text-stone-600 line-clamp-3">
-                          {prog.description || prog.subtitle}
-                        </p>
-                      </div>
+                      )}
+                      <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-0.5 rounded-md">
+                              {price}
+                            </span>
+                            <Lock className="w-4 h-4 text-stone-400" />
+                          </div>
+                          <h3 className="font-serif text-lg font-bold text-stone-900">
+                            {prog.title}
+                          </h3>
+                          <p className="text-xs text-stone-600 line-clamp-3">
+                            {prog.description || prog.subtitle}
+                          </p>
+                        </div>
 
-                      <div className="pt-2">
-                        <Link
-                          href={`/checkout/${prog.service_id}`}
-                          className="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-rose-900 hover:text-white text-stone-800 text-xs font-semibold transition flex items-center justify-center gap-2"
-                        >
-                          <span>Enroll in {prog.title}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+                        <div className="pt-2">
+                          <Link
+                            href={`/checkout/${prog.service_id}`}
+                            className="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-rose-900 hover:text-white text-stone-800 text-xs font-semibold transition flex items-center justify-center gap-2"
+                          >
+                            <span>Enroll in {prog.title}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   );

@@ -16,7 +16,9 @@ import {
   Mail,
   Send,
   Loader2,
-  FileDown
+  FileDown,
+  Image as ImageIcon,
+  UploadCloud
 } from 'lucide-react';
 import { store } from '@/lib/store';
 import { Service, ServiceType, ServiceResource } from '@/types';
@@ -39,6 +41,9 @@ export default function AdminServicesPage() {
   const [duration, setDuration] = useState('6 Weeks');
   const [shortDesc, setShortDesc] = useState('');
   const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [selarProductId, setSelarProductId] = useState('');
   const [selarProductUrl, setSelarProductUrl] = useState('');
   const [pdfTitle, setPdfTitle] = useState('');
@@ -69,6 +74,37 @@ export default function AdminServicesPage() {
   // Upload state
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleImageUpload = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setImageUploadError('Please select an image file (PNG, JPG, WebP, GIF, AVIF).');
+      return;
+    }
+
+    setIsUploadingImage(true);
+    setImageUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'services');
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to upload image');
+      }
+
+      setImageUrl(data.url);
+    } catch (err: any) {
+      console.error('Service image upload failed:', err);
+      setImageUploadError(err.message || 'Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -211,6 +247,8 @@ export default function AdminServicesPage() {
     setDuration(srv.duration);
     setShortDesc(srv.short_description);
     setDescription(srv.description);
+    setImageUrl(srv.image_url || '');
+    setImageUploadError(null);
 
     const initialId = (srv.selar_product_id && srv.selar_product_id !== 'v09683c927')
       ? srv.selar_product_id
@@ -241,6 +279,8 @@ export default function AdminServicesPage() {
     setDuration('4 Modules');
     setShortDesc('Transformative personal development offering.');
     setDescription('Comprehensive digital coaching journey.');
+    setImageUrl('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800');
+    setImageUploadError(null);
     setSelarProductId('');
     setSelarProductUrl('');
     setPdfTitle('');
@@ -285,6 +325,7 @@ export default function AdminServicesPage() {
         duration,
         short_description: shortDesc,
         description,
+        image_url: imageUrl.trim() || editingService.image_url,
         selar_product_id: finalProductId,
         selar_product_url: finalProductUrl,
         pdf_title: pdfTitle,
@@ -300,10 +341,10 @@ export default function AdminServicesPage() {
       const saved = await saveService(srvToUpdate);
       if (saved) {
         setServices(services.map((s) => s.id === saved.id ? saved : s));
-        store.addAuditLog('SERVICE_UPDATED', 'SERVICES', `Service ${name} updated with Selar link ${finalProductUrl}`);
+        store.addAuditLog('SERVICE_UPDATED', 'SERVICES', `Service ${name} updated`);
         setNotification({
           type: 'success',
-          message: `✓ Service "${name}" updated successfully! Selar product link (${finalProductUrl}) is now live on the frontend.`
+          message: `✓ Service "${name}" updated successfully! Changes (including image and pricing) are now live across the site.`
         });
         setTimeout(() => setNotification(null), 7000);
         setEditingService(null);
@@ -326,7 +367,7 @@ export default function AdminServicesPage() {
         duration,
         short_description: shortDesc,
         description,
-        image_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800',
+        image_url: imageUrl.trim() || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800',
         features: ['Comprehensive Guided Lessons', 'Reflection Inquiries', 'Companion Support'],
         selar_product_id: finalProductId,
         selar_product_url: finalProductUrl,
@@ -686,6 +727,98 @@ export default function AdminServicesPage() {
                   </select>
                 </div>
 
+                {/* Programme / Service Cover Image */}
+                <div className="sm:col-span-2 p-4 bg-stone-50/80 rounded-2xl border border-stone-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-rose-800" />
+                      <h4 className="font-serif font-semibold text-stone-900 text-sm">
+                        Programme / Service Cover Image
+                      </h4>
+                    </div>
+                    <span className="text-[10px] text-stone-500">
+                      Synced to Homepage, Services, Checkout &amp; Dashboard
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-4 items-start">
+                    <div className="w-full sm:w-40 aspect-video sm:aspect-[4/3] rounded-xl overflow-hidden bg-stone-200/70 border border-stone-200 shrink-0 flex items-center justify-center">
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={name || 'Service cover preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon className="w-7 h-7 text-stone-400" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full space-y-3">
+                      <label
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          const dropped = e.dataTransfer.files?.[0];
+                          if (dropped) handleImageUpload(dropped);
+                        }}
+                        className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed transition cursor-pointer ${
+                          isUploadingImage
+                            ? 'border-stone-300 bg-stone-100 text-stone-500 cursor-wait'
+                            : 'border-rose-200 bg-white hover:bg-rose-50/50 hover:border-rose-400 text-stone-700'
+                        }`}
+                      >
+                        {isUploadingImage ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin text-rose-800" />
+                            <span className="text-xs font-medium">Uploading image...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadCloud className="w-4 h-4 text-rose-800" />
+                            <span className="text-xs font-semibold">Upload Image (click or drag &amp; drop)</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                          className="hidden"
+                          disabled={isUploadingImage}
+                          onChange={(e) => {
+                            const selected = e.target.files?.[0];
+                            if (selected) handleImageUpload(selected);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+
+                      <div className="space-y-1">
+                        <label className="font-medium text-stone-600 text-[11px] block">
+                          Or paste direct image URL
+                        </label>
+                        <input
+                          type="url"
+                          value={imageUrl}
+                          onChange={(e) => {
+                            setImageUrl(e.target.value);
+                            setImageUploadError(null);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono text-xs bg-white"
+                          placeholder="https://..."
+                        />
+                      </div>
+
+                      {imageUploadError && (
+                        <p className="text-[11px] text-rose-700 font-medium">{imageUploadError}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-stone-700">Price</label>
                   <input
@@ -976,10 +1109,11 @@ export default function AdminServicesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-stone-900 text-white font-semibold hover:bg-rose-950 transition flex items-center gap-1.5 shadow"
+                  disabled={isUploading || isUploadingImage}
+                  className="px-6 py-2.5 rounded-xl bg-stone-900 text-white font-semibold hover:bg-rose-950 transition flex items-center gap-1.5 shadow disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{isUploading ? 'Uploading...' : 'Save Configuration'}</span>
+                  <span>{isUploadingImage ? 'Uploading Image...' : isUploading ? 'Uploading...' : 'Save Configuration'}</span>
                 </button>
               </div>
             </form>

@@ -149,6 +149,7 @@ export default function AdminSettingsPage() {
         detail: {
           logo_url: isDark ? logoUrl : '',
           logo_dark_url: isDark ? '' : darkLogoUrl,
+          favicon_url: isDark ? logoUrl : '',
           name: businessName
         }
       })
@@ -170,6 +171,7 @@ export default function AdminSettingsPage() {
             tagline,
             logo_url: logoUrl,
             logo_dark_url: darkLogoUrl,
+            favicon_url: logoUrl,
             logo_height_px: logoHeight,
             admin_notification_email: adminNotificationEmail,
             support_email: supportEmail,
@@ -210,6 +212,7 @@ export default function AdminSettingsPage() {
       tagline,
       logo_url: logoUrl,
       logo_dark_url: darkLogoUrl,
+      favicon_url: logoUrl,
       logo_height_px: logoHeight,
       admin_notification_email: adminNotificationEmail,
       support_email: supportEmail,
@@ -281,7 +284,7 @@ export default function AdminSettingsPage() {
                 <span>Website Brand Logo</span>
               </h3>
               <p className="text-xs text-stone-500">
-                Upload your official brand logo. It will be displayed in the Navbar header, footer, authentication screens, and administrative sidebar.
+                Upload your official brand logo. It will be displayed in the Navbar header, footer, authentication screens, administrative sidebar, and browser tab icon (favicon).
               </p>
             </div>
             {logoUrl ? (

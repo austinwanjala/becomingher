@@ -187,7 +187,7 @@ export default function ProgrammesDashboardPage() {
             <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
               <div className="w-24 aspect-[3/4] rounded-xl overflow-hidden shadow-md shrink-0 border border-stone-200">
                 <img
-                  src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=800"
+                  src={service?.image_url || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=800'}
                   alt="Workbook Cover"
                   className="w-full h-full object-cover"
                 />

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { store } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -59,6 +60,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    // Sync image_url back to linked service row
+    if (data?.service_id && data?.image_url) {
+      const { error: svcSyncErr } = await supabase
+        .from('services')
+        .update({ image_url: data.image_url, updated_at: new Date().toISOString() })
+        .eq('id', data.service_id);
+      if (svcSyncErr) {
+        console.warn('Non-fatal: failed syncing image_url to services:', svcSyncErr.message);
+      } else {
+        const existingSvc = store.getServiceById(data.service_id);
+        if (existingSvc) {
+          store.updateService({ ...existingSvc, image_url: data.image_url });
+        }
+      }
+    }
+
     // Comprehensive cache invalidation across public frontend & dashboard
     try {
       revalidatePath('/', 'layout');
@@ -68,6 +85,8 @@ export async function POST(request: Request) {
       revalidatePath('/services');
       revalidatePath('/dashboard/programmes');
       revalidatePath('/dashboard/programmes/[id]', 'page');
+      revalidatePath('/admin/services');
+      revalidatePath('/checkout/[serviceId]', 'page');
       revalidatePath('/pricing');
       revalidatePath('/');
     } catch (revErr) {

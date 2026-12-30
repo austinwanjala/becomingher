@@ -20,7 +20,9 @@ import {
   X,
   Award,
   Layers,
-  AlertCircle
+  AlertCircle,
+  Image as ImageIcon,
+  Loader2
 } from 'lucide-react';
 import { store } from '@/lib/store';
 import { Programme, ProgrammeModule, ProgrammeLesson, ReflectionQuestion, ProgrammeBook, ModuleDocument } from '@/types';
@@ -40,6 +42,14 @@ export default function AdminProgrammesPage() {
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const [docUploadNotification, setDocUploadNotification] = useState<string | null>(null);
   const docFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Programme & book cover image state
+  const [programmeImageUrl, setProgrammeImageUrl] = useState('');
+  const [isUploadingProgImage, setIsUploadingProgImage] = useState(false);
+  const [isSavingProgImage, setIsSavingProgImage] = useState(false);
+  const [isUploadingBookCover, setIsUploadingBookCover] = useState(false);
+  const progImageInputRef = useRef<HTMLInputElement>(null);
+  const bookCoverInputRef = useRef<HTMLInputElement>(null);
   
   useEffect(() => {
     const fetchProgrammes = async () => {
@@ -111,6 +121,10 @@ export default function AdminProgrammesPage() {
   const [bookSelarProductUrl, setBookSelarProductUrl] = useState('');
   
   useEffect(() => {
+    setProgrammeImageUrl(programme?.image_url || '');
+  }, [programme?.id, programme?.image_url]);
+
+  useEffect(() => {
     if (programme?.book) {
       setBookTitle(programme.book.title);
       setBookAuthor(programme.book.author || '');
@@ -123,13 +137,136 @@ export default function AdminProgrammesPage() {
       setBookFileUrl(programme.book.file_url);
       setBookSelarProductId(programme.book.selar_product_id || '');
       setBookSelarProductUrl(programme.book.selar_product_url || '');
+    } else {
+      setBookTitle('');
+      setBookAuthor('Lead Coach Zipporah Karanja');
+      setBookDescription('');
+      setBookPageCount(0);
+      setBookCoverUrl('');
+      setBookFileName('');
+      setBookFileSize('');
+      setBookFileType('PDF');
+      setBookFileUrl('');
+      setBookSelarProductId('');
+      setBookSelarProductUrl('');
     }
-  }, [programme?.book]);
+  }, [programme?.id, programme?.book]);
 
   const [bookNotification, setBookNotification] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isUploading, setIsUploading] = useState(false);
+
+  const handleProgrammeImageUpload = async (file: File) => {
+    if (!programme) return;
+    if (!file.type.startsWith('image/')) {
+      setBookNotification('Please select an image file (PNG, JPG, WebP, GIF, AVIF).');
+      setTimeout(() => setBookNotification(null), 5000);
+      return;
+    }
+
+    setIsUploadingProgImage(true);
+    setBookNotification('Uploading programme image...');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'programmes');
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to upload image');
+      }
+
+      const uploadedUrl = data.url as string;
+      setProgrammeImageUrl(uploadedUrl);
+
+      const updatedProgramme = { ...programme, image_url: uploadedUrl };
+      const saveRes = await saveProgramme(updatedProgramme);
+      if (!saveRes.success) {
+        throw new Error(saveRes.error || 'Image uploaded, but failed to save programme.');
+      }
+
+      setProgramme(updatedProgramme);
+      setAllProgrammes((prev) => prev.map((p) => (p.id === updatedProgramme.id ? updatedProgramme : p)));
+      store.addAuditLog('PROGRAMME_IMAGE_UPDATED', 'CURRICULUM', `Display image updated for ${programme.title}`);
+      setBookNotification('Programme display image uploaded & synced across the website!');
+    } catch (err: any) {
+      console.error('Programme image upload failed:', err);
+      setBookNotification(`Image upload failed: ${err.message}`);
+    } finally {
+      setIsUploadingProgImage(false);
+      setTimeout(() => setBookNotification(null), 5000);
+    }
+  };
+
+  const handleSaveProgrammeImage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!programme) return;
+    const trimmed = programmeImageUrl.trim();
+    if (!trimmed) {
+      setBookNotification('Please enter an image URL or upload an image file.');
+      setTimeout(() => setBookNotification(null), 4000);
+      return;
+    }
+
+    setIsSavingProgImage(true);
+    try {
+      const updatedProgramme = { ...programme, image_url: trimmed };
+      const saveRes = await saveProgramme(updatedProgramme);
+      if (!saveRes.success) {
+        throw new Error(saveRes.error || 'Failed to save programme image');
+      }
+
+      setProgramme(updatedProgramme);
+      setAllProgrammes((prev) => prev.map((p) => (p.id === updatedProgramme.id ? updatedProgramme : p)));
+      store.addAuditLog('PROGRAMME_IMAGE_UPDATED', 'CURRICULUM', `Display image URL updated for ${programme.title}`);
+      setBookNotification('Programme display image saved & synced across the website!');
+    } catch (err: any) {
+      console.error('Save programme image failed:', err);
+      setBookNotification(`Save failed: ${err.message}`);
+    } finally {
+      setIsSavingProgImage(false);
+      setTimeout(() => setBookNotification(null), 5000);
+    }
+  };
+
+  const handleBookCoverUpload = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setBookNotification('Please select an image file (PNG, JPG, WebP, GIF, AVIF).');
+      setTimeout(() => setBookNotification(null), 5000);
+      return;
+    }
+
+    setIsUploadingBookCover(true);
+    setBookNotification('Uploading book cover image...');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'books');
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to upload book cover image');
+      }
+
+      setBookCoverUrl(data.url);
+      setBookNotification('Book cover uploaded! Click "Save Book Details & Enable Lock" to apply.');
+    } catch (err: any) {
+      console.error('Book cover upload failed:', err);
+      setBookNotification(`Cover upload failed: ${err.message}`);
+    } finally {
+      setIsUploadingBookCover(false);
+      setTimeout(() => setBookNotification(null), 5000);
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     setIsUploading(true);
@@ -608,6 +745,136 @@ export default function AdminProgrammesPage() {
       )}
 
       {/* ========================================================================= */}
+      {/* PROGRAMME DISPLAY IMAGE SECTION                                           */}
+      {/* ========================================================================= */}
+      <form
+        onSubmit={handleSaveProgrammeImage}
+        className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-800 shrink-0 shadow-sm">
+              <ImageIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-serif text-lg sm:text-xl font-semibold text-stone-900">
+                Programme Display Image
+              </h3>
+              <p className="text-xs text-stone-600 mt-0.5 max-w-2xl">
+                Upload a new cover photo or paste an image URL. Updating this image automatically syncs the programme card across the <strong className="text-stone-900">homepage, services catalog, checkout, and member dashboard</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-6 items-start">
+          {/* Preview */}
+          <div
+            onClick={() => progImageInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const dropped = e.dataTransfer.files?.[0];
+              if (dropped) handleProgrammeImageUpload(dropped);
+            }}
+            className="w-full sm:w-56 h-36 rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 relative group cursor-pointer flex items-center justify-center"
+            title="Click or drag & drop to upload a new programme image"
+          >
+            {programmeImageUrl ? (
+              <img
+                src={programmeImageUrl}
+                alt={programme.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+            ) : (
+              <ImageIcon className="w-8 h-8 text-stone-400" />
+            )}
+            <div className="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/40 transition flex items-center justify-center">
+              <span className="opacity-0 group-hover:opacity-100 transition text-white text-xs font-semibold flex items-center gap-1.5 bg-stone-900/75 px-3 py-1.5 rounded-full">
+                <UploadCloud className="w-3.5 h-3.5" />
+                Replace
+              </span>
+            </div>
+          </div>
+
+          {/* Upload & URL Controls */}
+          <div className="flex-1 w-full space-y-4 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={progImageInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                className="hidden"
+                disabled={isUploadingProgImage}
+                onChange={(e) => {
+                  const selected = e.target.files?.[0];
+                  if (selected) handleProgrammeImageUpload(selected);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => progImageInputRef.current?.click()}
+                disabled={isUploadingProgImage}
+                className="px-4 py-2.5 rounded-xl bg-rose-950 text-white hover:bg-rose-900 text-xs font-semibold flex items-center gap-1.5 transition shadow disabled:opacity-50"
+              >
+                {isUploadingProgImage ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Uploading &amp; Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud className="w-3.5 h-3.5" />
+                    <span>Upload New Image</span>
+                  </>
+                )}
+              </button>
+              <span className="text-[11px] text-stone-500">
+                PNG, JPG, WebP, GIF, or AVIF up to 10 MB (or drag onto preview)
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="font-semibold text-stone-700 block">
+                Or paste direct image URL
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={programmeImageUrl}
+                  onChange={(e) => setProgrammeImageUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-rose-900"
+                />
+                <button
+                  type="submit"
+                  disabled={isSavingProgImage || isUploadingProgImage}
+                  className="px-5 py-2.5 rounded-xl bg-stone-900 text-white hover:bg-rose-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow shrink-0 disabled:opacity-50"
+                >
+                  {isSavingProgImage ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Save Image</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      {/* ========================================================================= */}
       {/* EXCLUSIVE PROGRAMME BOOK / WORKBOOK UPLOAD SECTION                         */}
       {/* ========================================================================= */}
       <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
@@ -868,15 +1135,63 @@ export default function AdminProgrammesPage() {
                 />
               </div>
 
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="font-semibold text-stone-700">Cover Image URL</label>
-                <input
-                  type="url"
-                  value={bookCoverUrl}
-                  onChange={(e) => setBookCoverUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-rose-900"
-                />
+              <div className="space-y-2 sm:col-span-2">
+                <label className="font-semibold text-stone-700 block">Book Cover Image</label>
+                <div className="flex flex-col sm:flex-row gap-4 items-start bg-white p-3.5 rounded-2xl border border-stone-200">
+                  <div className="w-20 aspect-[3/4] rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 flex items-center justify-center">
+                    {bookCoverUrl ? (
+                      <img
+                        src={bookCoverUrl}
+                        alt={bookTitle || 'Book cover preview'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <ImageIcon className="w-6 h-6 text-stone-400" />
+                    )}
+                  </div>
+                  <div className="flex-1 w-full space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={bookCoverInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                        className="hidden"
+                        disabled={isUploadingBookCover}
+                        onChange={(e) => {
+                          const selected = e.target.files?.[0];
+                          if (selected) handleBookCoverUpload(selected);
+                          e.target.value = '';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => bookCoverInputRef.current?.click()}
+                        disabled={isUploadingBookCover}
+                        className="px-3.5 py-2 rounded-xl bg-rose-950 text-white hover:bg-rose-900 text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
+                      >
+                        {isUploadingBookCover ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Uploading Cover...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadCloud className="w-3.5 h-3.5" />
+                            <span>Upload Cover Image</span>
+                          </>
+                        )}
+                      </button>
+                      <span className="text-[10px] text-stone-500">PNG, JPG, WebP up to 10 MB</span>
+                    </div>
+                    <input
+                      type="url"
+                      value={bookCoverUrl}
+                      onChange={(e) => setBookCoverUrl(e.target.value)}
+                      placeholder="https://images.unsplash.com/..."
+                      className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-rose-900"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">

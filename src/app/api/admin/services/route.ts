@@ -46,6 +46,17 @@ export async function POST(request: Request) {
     // Update in-memory store immediately
     store.updateService(data as Service);
 
+    // Sync image_url to linked programmes rows
+    if (data?.image_url) {
+      const { error: progSyncErr } = await supabase
+        .from('programmes')
+        .update({ image_url: data.image_url, updated_at: new Date().toISOString() })
+        .eq('service_id', data.id);
+      if (progSyncErr) {
+        console.warn('Non-fatal: failed syncing image_url to programmes:', progSyncErr.message);
+      }
+    }
+
     try {
       revalidatePath('/', 'layout');
       revalidatePath('/services');
@@ -65,6 +76,8 @@ export async function POST(request: Request) {
       revalidatePath('/checkout/srv-interpersonal-03');
       revalidatePath('/checkout/srv-book-04');
       revalidatePath('/dashboard');
+      revalidatePath('/dashboard/programmes');
+      revalidatePath('/dashboard/programmes/[id]', 'page');
       revalidatePath('/admin/services');
       revalidatePath('/');
     } catch (e) {
