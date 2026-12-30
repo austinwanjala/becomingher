@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Gem, CheckCircle2, ArrowRight, Brain, ClipboardList, ShieldCheck, HeartHandshake } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -6,9 +7,17 @@ import { store } from '@/lib/store';
 import { ServiceDisclaimer } from '@/components/DisclaimerModal';
 import { getServiceBySlug } from '@/lib/services';
 import { notFound } from 'next/navigation';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Customized Digital Coaching Programme | Becoming Her',
+  description:
+    'A bespoke personal development roadmap built around your unique goals, challenges, and vision following an in-depth onboarding life assessment.',
+  path: '/services/custom-coaching',
+});
 
 export default async function CustomCoachingPage() {
   const service = await getServiceBySlug('custom-coaching');

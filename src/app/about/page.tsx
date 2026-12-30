@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Feather, Heart, Compass, ShieldCheck } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { store } from '@/lib/store';
 import { getSettings } from '@/utils/settings';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'About Becoming Her | Our Story, Mission & Vision',
+  description:
+    'Learn about Becoming Her, founded by Zipporah Karanja — a personal development and coaching sanctuary helping women step into clarity, alignment, and emotional sovereignty.',
+  path: '/about',
+});
 
 export default async function AboutPage() {
   const { cms } = await getSettings();

@@ -1,7 +1,15 @@
+import type { Metadata } from 'next'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
 import { Heart, AlertCircle, ArrowLeft } from 'lucide-react'
 import { RegisterForm } from '@/components/RegisterForm'
+
+export const metadata: Metadata = {
+  title: 'Create Account | Becoming Her',
+  description: 'Create your Becoming Her account to enroll in coaching programmes and private mentorship.',
+  alternates: { canonical: '/register' },
+  robots: { index: false, follow: false },
+}
 
 export default async function RegisterPage({
   searchParams,

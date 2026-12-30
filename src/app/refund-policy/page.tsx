@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Refund & Cancellation Policy | Becoming Her',
+  description:
+    'Understand Becoming Her’s refund, rescheduling, and cancellation policy for digital coaching programmes and 1-on-1 sessions.',
+  path: '/refund-policy',
+});
 
 export default function RefundPolicyPage() {
   return (

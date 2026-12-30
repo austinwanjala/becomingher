@@ -5,6 +5,8 @@ import { CleanBrowserUrl } from '@/components/CleanBrowserUrl';
 export const metadata: Metadata = {
   title: 'Set New Password | Becoming Her',
   description: 'Set a new password for your Becoming Her personal development account.',
+  alternates: { canonical: '/reset-password' },
+  robots: { index: false, follow: false },
 };
 
 export default function ResetPasswordPage() {

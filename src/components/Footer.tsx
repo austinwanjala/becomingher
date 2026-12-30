@@ -67,22 +67,22 @@ export function Footer() {
             <h4 className="font-serif text-white font-medium text-base">Portal Access</h4>
             <ul className="space-y-2 text-sm text-stone-400">
               <li>
-                <Link href="/dashboard" className="hover:text-amber-200 transition">
+                <Link href="/dashboard" rel="nofollow" className="hover:text-amber-200 transition">
                   Customer Portal
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/coaching" className="hover:text-amber-200 transition">
+                <Link href="/dashboard/coaching" rel="nofollow" className="hover:text-amber-200 transition">
                   Sanctuary Companion
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-amber-200 transition">
+                <Link href="/login" rel="nofollow" className="hover:text-amber-200 transition">
                   Member Sign In
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="hover:text-amber-200 transition">
+                <Link href="/admin" rel="nofollow" className="hover:text-amber-200 transition">
                   Admin Management
                 </Link>
               </li>

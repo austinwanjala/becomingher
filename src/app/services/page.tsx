@@ -1,12 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Star, CheckCircle2, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { store } from '@/lib/store';
 import { getServices } from '@/lib/services';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Coaching Services & Programmes | Becoming Her',
+  description:
+    'Explore Becoming Her’s structured digital programmes, customized coaching roadmaps, companion workbook, and 1-on-1 private video mentorship sessions.',
+  path: '/services',
+});
 
 export default async function ServicesPage() {
   const dbServices = await getServices();

@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { buildPageMetadata } from '@/lib/seo';
 import {
   Star,
   Sparkles,
@@ -21,6 +23,13 @@ import { HiddenCostCalculator } from '@/components/HiddenCostCalculator';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Becoming Her | Digital Personal Development & Coaching Sanctuary for Women',
+  description:
+    'A digital personal development platform helping women access structured coaching programmes, personalized guided mentorship, and private 1-on-1 sessions. Founded by Zipporah Karanja.',
+  path: '/',
+});
 
 export default async function HomePage() {
   const [{ cms }, dbServices] = await Promise.all([

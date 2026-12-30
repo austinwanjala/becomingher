@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import { Heart, HelpCircle } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { store } from '@/lib/store';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Frequently Asked Questions | Becoming Her',
+  description:
+    'Find clear answers about Selar payments, programme access, digital coaching companions, and 1-on-1 mentorship sessions at Becoming Her.',
+  path: '/faq',
+});
 
 export default function FAQPage() {
   const faqs = store.faqs;

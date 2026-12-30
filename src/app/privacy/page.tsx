@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Privacy & Data Protection Policy | Becoming Her',
+  description:
+    'Read how Becoming Her protects your personal details, reflections, onboarding questionnaire responses, and payment privacy.',
+  path: '/privacy',
+});
 
 export default function PrivacyPage() {
   return (

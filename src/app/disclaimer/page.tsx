@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AlertCircle, ShieldCheck, HeartHandshake } from 'lucide-react';
 import { OFFICIAL_DISCLAIMER_PARAGRAPHS } from '@/lib/disclaimer';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Coaching & Personal Development Disclaimer | Becoming Her',
+  description:
+    'Important disclaimer explaining that Becoming Her is a personal development and coaching programme and not therapy or medical care.',
+  path: '/disclaimer',
+});
 
 export default function DisclaimerPage() {
   return (

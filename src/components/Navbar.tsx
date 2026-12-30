@@ -92,6 +92,7 @@ export function Navbar() {
             <div className="flex items-center gap-2.5">
               <Link
                 href="/dashboard"
+                rel="nofollow"
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100/70 border border-rose-200 text-rose-950 hover:bg-rose-100 text-xs font-semibold transition shadow-sm"
               >
                 <div className="w-6 h-6 rounded-full bg-rose-950 text-amber-100 flex items-center justify-center text-[10px] font-bold">
@@ -111,12 +112,14 @@ export function Navbar() {
             <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
+                rel="nofollow"
                 className="text-xs font-medium text-stone-700 hover:text-rose-900 transition px-2 py-1.5"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
+                rel="nofollow"
                 className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-950 hover:bg-rose-200 transition"
               >
                 Create Account
@@ -162,6 +165,7 @@ export function Navbar() {
               <>
                 <Link
                   href="/dashboard"
+                  rel="nofollow"
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-2.5 px-4 text-center text-sm font-semibold text-rose-950 bg-rose-100/80 rounded-xl"
                 >
@@ -182,6 +186,7 @@ export function Navbar() {
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/login"
+                    rel="nofollow"
                     onClick={() => setMobileMenuOpen(false)}
                     className="py-2.5 text-center text-xs font-medium text-stone-800 bg-stone-100 rounded-xl"
                   >
@@ -189,6 +194,7 @@ export function Navbar() {
                   </Link>
                   <Link
                     href="/register"
+                    rel="nofollow"
                     onClick={() => setMobileMenuOpen(false)}
                     className="py-2.5 text-center text-xs font-semibold bg-stone-900 text-amber-50 hover:bg-rose-950 rounded-xl transition"
                   >

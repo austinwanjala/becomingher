@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Terms & Conditions of Service | Becoming Her',
+  description:
+    'Review the terms and conditions governing Becoming Her digital coaching programmes, intellectual property, and 1-on-1 mentorship sessions.',
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (

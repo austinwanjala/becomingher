@@ -1,12 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Gem, CheckCircle2, ShieldCheck, Tag } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { store } from '@/lib/store';
 import { getServices } from '@/lib/services';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Investment & Pricing | Becoming Her',
+  description:
+    'Transparent one-time pricing in KES for Becoming Her digital coaching programmes, companion workbook, and 1-on-1 mentorship sessions via Selar.',
+  path: '/pricing',
+});
 
 export default async function PricingPage() {
   const dbServices = await getServices();

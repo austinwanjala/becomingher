@@ -9,6 +9,8 @@ import { CleanBrowserUrl } from '@/components/CleanBrowserUrl';
 export const metadata: Metadata = {
   title: 'Sign In | Becoming Her',
   description: 'Sign in to access your Becoming Her personal development and coaching sanctuary.',
+  alternates: { canonical: '/login' },
+  robots: { index: false, follow: false },
 };
 
 export default async function LoginPage({

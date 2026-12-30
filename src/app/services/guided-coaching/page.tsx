@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Award, CheckCircle2, ArrowRight, BookOpen, Clock, ShieldCheck, FileText } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -7,9 +8,17 @@ import { ServiceDisclaimer } from '@/components/DisclaimerModal';
 import { getServiceBySlug } from '@/lib/services';
 import { getProgrammeByServiceId } from '@/lib/programmes';
 import { notFound } from 'next/navigation';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Guided Digital Coaching Programme | Becoming Her',
+  description:
+    'A structured self-paced digital coaching curriculum with progressive modules, reflective journaling prompts, and the included Becoming Her companion workbook.',
+  path: '/services/guided-coaching',
+});
 
 export default async function GuidedCoachingPage() {
   const service = await getServiceBySlug('guided-coaching');

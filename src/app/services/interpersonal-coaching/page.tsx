@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Calendar as CalendarIcon,
@@ -16,9 +17,17 @@ import { store } from '@/lib/store';
 import { ServiceDisclaimer } from '@/components/DisclaimerModal';
 import { getServiceBySlug } from '@/lib/services';
 import { notFound } from 'next/navigation';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: '1-on-1 Interpersonal Coaching Session | Becoming Her',
+  description:
+    'Book a private 60-minute live video coaching session with Lead Coach Zipporah Karanja for breakthrough clarity, boundaries, and strategic direction.',
+  path: '/services/interpersonal-coaching',
+});
 
 export default async function InterpersonalCoachingPage() {
   const service = await getServiceBySlug('interpersonal-coaching');
